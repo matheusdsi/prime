@@ -1,0 +1,452 @@
+<div class="calculador">
+  <p style="font-size: 15px;">{{ block.settings.calculator_title | default: 'Consultar prazo e valor do frete:' }}</p>
+  <div class="input">
+    <input type="text" pattern="[0-9]*" inputmode="numeric" class="cep" placeholder="{{ block.settings.cep_placeholder | default: 'Insira o cep' }}">
+    <span class="btn-ok">{{ block.settings.button_text | default: 'CALCULAR' }}</span>
+  </div>
+
+
+        <!-- Resultado para valores menores -->
+        <div class="hide resultado-calculo menor-valor">
+          <hr>
+          {% for i in (1..5) %}
+            {% assign nome_setting = 'nome-frete' | append: i %}
+            {% assign entrega_setting = 'nome-entrega' | append: i %}
+            {% assign preco_setting = 'preco-entrega' | append: i %}
+            
+            {% if block.settings[nome_setting] != blank %}
+              <p>
+                <span class="nome-frete">{{ block.settings[nome_setting] }}</span>
+                <span class="prazo-frete{% if i == 1 %} day1{% elsif i == 2 %} day2{% endif %}">{{ block.settings[entrega_setting] }}</span>
+                <span class="preco-frete">{{ block.settings[preco_setting] }}</span>
+              </p>
+            {% endif %}
+          {% endfor %}
+          <hr>
+        </div>
+
+        <!-- Resultado para valores maiores -->
+        <div class="hide resultado-calculo maior-valor">
+          <hr>
+          {% for i in (6..10) %}
+            {% assign nome_setting = 'nome-frete' | append: i %}
+            {% assign entrega_setting = 'nome-entrega' | append: i %}
+            {% assign preco_setting = 'preco-entrega' | append: i %}
+            
+            {% if block.settings[nome_setting] != blank %}
+              <p>
+                <span class="nome-frete">{{ block.settings[nome_setting] }}</span>
+                <span class="prazo-frete{% if i == 6 %} day1{% elsif i == 7 %} day3{% endif %}">{{ block.settings[entrega_setting] }}</span>
+                <span class="preco-frete">{{ block.settings[preco_setting] }}</span>
+              </p>
+            {% endif %}
+          {% endfor %}
+          <hr>
+        </div>
+
+        <script>
+          document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-ok')) {
+              var cepInput = document.querySelector('.cep');
+              if (cepInput.value.length > 7) {
+                var resultados = document.querySelectorAll('.resultado-calculo');
+                resultados.forEach(function(resultado) {
+                  resultado.classList.add('hide');
+                });
+                
+                var valorfrete = {{ block.settings['valor-diferente'] | default: 100 }};
+                var valorcarrinho = {{ cart.total_price | divided_by: 100 }};
+          
+                var produto;
+                if (valorcarrinho != '') {
+                  produto = {{ cart.total_price | divided_by: 100 }};
+                } else {
+                  produto = {{ product.selected_or_first_available_variant.price | divided_by: 100 }};
+                }
+          
+                var delayInMilliseconds = 1000;
+          
+                setTimeout(function () {
+                  if (produto < valorfrete) {
+                    var menorValor = document.querySelector('.menor-valor');
+                    if (menorValor) menorValor.classList.remove('hide');
+                  } else {
+                    var maiorValor = document.querySelector('.maior-valor');
+                    if (maiorValor) maiorValor.classList.remove('hide');
+                  }
+                }, delayInMilliseconds);
+              } else {
+                alert('{{ block.settings.error_message | default: "Insira um cep válido" }}');
+              }
+            }
+          });
+
+          function convertDate(inputFormat) {
+            function pad(s) { return (s < 10) ? '0' + s : s; }
+            var d = new Date(inputFormat);
+            return [pad(d.getDate())].join('/');
+          }
+
+          function getMesExtenso(mes){
+            return arrayMes[mes];
+          }
+
+          var arrayMes = [
+            "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+            "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
+          ];
+  
+          var showMes = "";
+          var date = new Date();
+          var diax = date.setDate(date.getDate() + 10);
+          var diay = date.setDate(date.getDate() + 5);
+          var dia2 = date.setDate(date.getDate() - 8);                
+          var dia3 = date.setDate(date.getDate() + 5);
+          var dia4 = date.setDate(date.getDate() + 23);
+          var dia5 = date.setDate(date.getDate() + 5);
+          var mes = getMesExtenso(date.getMonth() - 1);
+  
+          function data(data){
+            var d = new Date(data);
+            return getMesExtenso(d.getMonth());
+          }
+  			
+          if(data(diax) !== data(diay)){
+            showMes = " de " + data(diax);
+          }
+
+          // Função para fazer requisição JSONP
+          function jsonp(url, callback) {
+            var script = document.createElement('script');
+            var callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
+            
+            window[callbackName] = function(data) {
+              delete window[callbackName];
+              document.body.removeChild(script);
+              callback(data);
+            };
+            
+            script.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + callbackName;
+            document.body.appendChild(script);
+          }
+
+          // Geolocalização por IP
+          document.addEventListener('DOMContentLoaded', function() {
+            jsonp('https://api.ipify.org?format=jsonp', function(json) {
+              var ip = json.ip;
+              fetch('https://ipapi.co/' + ip + '/json/')
+                .then(function(response) {
+                  return response.json();
+                })
+                .then(function(jsonData) {
+                  console.log(jsonData.city);
+                  var customAddress = document.getElementById('custom-address');
+                  if (customAddress) {
+                    customAddress.innerHTML = '<b style="color:#109533;">Frete Grátis</b> para ' + jsonData.city + ' e Região';
+                  }
+                })
+                .catch(function(error) {
+                  console.log(error);
+                });
+            });
+            
+            // Requisição para wtfismyip (usando fetch com CORS)
+            fetch('https://wtfismyip.com/json')
+              .then(function(response) {
+                return response.json();
+              })
+              .then(function(localizacao) {
+                var regiao = localizacao['YourFuckingLocation'].replace(", Brazil", "");
+                
+                var shippingEstimated = document.querySelector('.shipping-estimated');
+                if (shippingEstimated) {
+                  shippingEstimated.innerHTML = "Estimada entre <strong>" + convertDate(diax) + showMes + "</strong> e " + convertDate(diay) + " de " + mes;
+                }
+                
+                var day1Elements = document.querySelectorAll('.day1');
+                day1Elements.forEach(function(element) {
+                  element.innerHTML = "Entre " + convertDate(diax) + " e " + convertDate(diay) + " de " + mes;
+                });
+                
+                var day2Elements = document.querySelectorAll('.day2');
+                day2Elements.forEach(function(element) {
+                  element.innerHTML = "Entre " + convertDate(dia4) + " e " + convertDate(dia5) + " de " + mes;
+                });
+                
+                var day3Elements = document.querySelectorAll('.day3');
+                day3Elements.forEach(function(element) {
+                  element.innerHTML = "Entre " + convertDate(dia2) + " e " + convertDate(dia3) + " de " + mes;
+                });
+              })
+              .catch(function(error) {
+                console.log('Erro ao buscar localização:', error);
+              });
+
+            // Click handler para shipping preview
+            var shippingPreview = document.querySelector('.shipping-preview-line');
+            if (shippingPreview) {
+              shippingPreview.addEventListener('click', function() {
+                var contentCollapse = document.getElementById('content-collapse');
+                var arrowDelivery = document.getElementById('arrow--delivery');
+                
+                if (contentCollapse) contentCollapse.classList.toggle('open');
+                if (arrowDelivery) arrowDelivery.classList.toggle('open');
+                console.log('click');
+              });
+            }
+                  
+            // Media query check
+            var mql = window.matchMedia("(max-width: 768px)");
+            if (mql.matches) {
+              var bundlerMob = document.querySelector('.bundler-mob');
+              if (bundlerMob) bundlerMob.classList.add('bundler-app');
+            } else {
+              var bundlerDesk = document.querySelector('.bundler-desk');
+              if (bundlerDesk) bundlerDesk.classList.add('bundler-app');
+            }
+          });
+        </script>
+    
+
+  <!-- Seção de garantia -->
+  <div class="box-secure-client" style="padding: .10rem 0rem; border-radius:5px; clear:both;">
+    <div class="title--secure--client" style="align-items: center;font-size: 16px;font-weight: bold;color: #434343;">
+      <span class="icon--secure">
+        <i style="border: 1px solid #434343; font-size: 1.2rem; border-radius: 999px; width: 20px; height: 20px; text-align: center; line-height: 20px; margin-right:2px;display: flex; justify-content: center;align-items: center;" class="fas fa-sync-alt"></i>
+      </span>
+      {% if product.metafields.custom.title_ship %}
+        {{ product.metafields.custom.title_ship }}
+      {% elsif block.settings.guarantee_title %}
+        {{ block.settings.guarantee_title }}
+      {% else %}
+        Não custa experimentar
+      {% endif %}
+    </div>
+    <span style="display:block; font-size: 14px;color: #6F6F6F;line-height: normal;">
+      <span class="delivery--block" style="display:block">
+        {% if product.metafields.custom.desc_ship %}
+          {{ product.metafields.custom.desc_ship }}
+        {% elsif block.settings.guarantee_description %}
+          {{ block.settings.guarantee_description }}
+        {% else %}
+          Garantia de 30 dias para devolução ou troca.
+        {% endif %}
+      </span>
+    </span>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Calculadora de Frete",
+  "tag": "section",
+  "class": "shipping-calculator-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "calculator_title",
+      "label": "Título da calculadora",
+      "default": "Consultar prazo e valor do frete:"
+    },
+    {
+      "type": "text",
+      "id": "cep_placeholder",
+      "label": "Placeholder do campo CEP",
+      "default": "Insira o cep"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Texto do botão",
+      "default": "CALCULAR"
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Mensagem de erro",
+      "default": "Insira um cep válido"
+    },
+    {
+      "type": "text",
+      "id": "guarantee_title",
+      "label": "Título da garantia",
+      "default": "Não custa experimentar"
+    },
+    {
+      "type": "textarea",
+      "id": "guarantee_description",
+      "label": "Descrição da garantia",
+      "default": "Garantia de 30 dias para devolução ou troca."
+    },
+    {
+          "type": "number",
+          "id": "valor-diferente",
+          "label": "Valor limite para frete diferenciado",
+          "default": 100
+        },
+        {
+          "type": "header",
+          "content": "Opções para valores menores"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete1",
+          "label": "Nome do frete 1"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega1",
+          "label": "Prazo de entrega 1"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega1",
+          "label": "Preço da entrega 1"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete2",
+          "label": "Nome do frete 2"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega2",
+          "label": "Prazo de entrega 2"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega2",
+          "label": "Preço da entrega 2"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete3",
+          "label": "Nome do frete 3"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega3",
+          "label": "Prazo de entrega 3"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega3",
+          "label": "Preço da entrega 3"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete4",
+          "label": "Nome do frete 4"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega4",
+          "label": "Prazo de entrega 4"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega4",
+          "label": "Preço da entrega 4"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete5",
+          "label": "Nome do frete 5"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega5",
+          "label": "Prazo de entrega 5"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega5",
+          "label": "Preço da entrega 5"
+        },
+        {
+          "type": "header",
+          "content": "Opções para valores maiores"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete6",
+          "label": "Nome do frete 6"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega6",
+          "label": "Prazo de entrega 6"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega6",
+          "label": "Preço da entrega 6"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete7",
+          "label": "Nome do frete 7"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega7",
+          "label": "Prazo de entrega 7"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega7",
+          "label": "Preço da entrega 7"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete8",
+          "label": "Nome do frete 8"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega8",
+          "label": "Prazo de entrega 8"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega8",
+          "label": "Preço da entrega 8"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete9",
+          "label": "Nome do frete 9"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega9",
+          "label": "Prazo de entrega 9"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega9",
+          "label": "Preço da entrega 9"
+        },
+        {
+          "type": "text",
+          "id": "nome-frete10",
+          "label": "Nome do frete 10"
+        },
+        {
+          "type": "text",
+          "id": "nome-entrega10",
+          "label": "Prazo de entrega 10"
+        },
+        {
+          "type": "html",
+          "id": "preco-entrega10",
+          "label": "Preço da entrega 10"
+        }
+  ],
+  "presets": [
+    {
+      "name": "Calculadora de Frete"      
+    }
+  ]
+}
+{% endschema %}

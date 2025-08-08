@@ -1,0 +1,192 @@
+{% comment %}
+  Seção de Informações de Entrega
+  Exibe informações sobre frete grátis e retirada na loja
+{% endcomment %}
+
+{%- liquid
+  assign free_shipping_threshold = block.settings.free_shipping_threshold | times: 100
+  assign current_variant = product.selected_or_first_available_variant
+  assign current_price = current_variant.price
+-%}
+
+<div class="shipping-info-section" {{ section.shopify_attributes }}>
+  <div class="shipping-info-container">
+    
+    <!-- Informações de Frete -->
+    <div class="shipping-option">
+      <div class="shipping-icon">
+        <i class="fa-solid fa-truck" style="color: #666;"></i>
+      </div>
+      <div class="shipping-text">
+        {% if current_price >= free_shipping_threshold %}
+          <span class="shipping-title">{{ section.settings.free_shipping_text | default: 'Kostenloser Versand' }}</span>
+          <span class="shipping-guarantee">{{ section.settings.guarantee_text | default: 'mit Garantie' }}</span>
+        {% else %}
+          <span class="shipping-title">{{ section.settings.paid_shipping_text | default: 'Versand mit Garantie' }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Retirada na Loja -->
+    <div class="pickup-option">
+      <div class="pickup-content">
+        <div class="pickup-header">
+          <div class="pickup-title">
+            <span>{{ section.settings.pickup_title | default: 'Abholung im Geschäft' }}</span>
+          </div>
+        </div>
+        <div class="pickup-status">
+          {{ section.settings.pickup_unavailable_text | default: 'In Ihrer Region nicht verfügbar' }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  .shipping-info-section {
+    margin-top: 20px;
+  }
+
+  .shipping-info-container {
+    background-color: {{ section.settings.background_color | default: '#fbfbfb' }};
+    border-radius: 8px;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    color: {{ section.settings.text_color | default: '#333' }};
+  }
+
+  .shipping-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .shipping-icon {
+    color: #666;
+    width: 20px;
+    height: 20px;
+  }
+
+  .shipping-title {
+    font-weight: bold;
+  }
+
+  .pickup-option {
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+    font-size: 15px;
+    opacity: 0.6;
+  }
+
+  .pickup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pickup-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pickup-title span {
+    font-weight: bold;
+  }
+
+  .pickup-status {
+    margin-top: 4px;
+  }
+
+  @media (max-width: 749px) {
+    .shipping-info-container {
+      padding: 12px;
+      font-size: 14px;
+    }
+  }
+</style>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+      integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    >
+
+{% schema %}
+{
+  "name": "Shipping Info",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Configurações de Frete"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Valor mínimo para frete grátis",
+      "default": 39,
+      "info": "Valor em unidade monetária (ex: 39 para R$ 39,00)"
+    },
+    {
+      "type": "text",
+      "id": "free_shipping_text",
+      "label": "Texto do frete grátis",
+      "default": "Kostenloser Versand"
+    },
+    {
+      "type": "text",
+      "id": "paid_shipping_text",
+      "label": "Texto do frete pago",
+      "default": "Versand mit Garantie"
+    },
+    {
+      "type": "text",
+      "id": "guarantee_text",
+      "label": "Texto da garantia",
+      "default": "mit Garantie"
+    },
+    {
+      "type": "header",
+      "content": "Configurações de Retirada"
+    },
+    {
+      "type": "text",
+      "id": "pickup_title",
+      "label": "Título da retirada na loja",
+      "default": "Abholung im Geschäft"
+    },
+    {
+      "type": "text",
+      "id": "pickup_unavailable_text",
+      "label": "Texto quando indisponível",
+      "default": "In Ihrer Region nicht verfügbar"
+    },
+    {
+      "type": "header",
+      "content": "Estilo"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Cor de fundo",
+      "default": "#fbfbfb"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor do texto",
+      "default": "#333333"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shipping Info"
+    }
+  ]
+}
+{% endschema %}

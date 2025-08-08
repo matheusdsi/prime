@@ -1,0 +1,151 @@
+{%- comment -%}
+  Renders a list of product's price (nopick, sale)
+
+  Accepts:
+  - product: {Object} Product Liquid object (required)
+  - use_variant: {Boolean} Renders selected or first variant price instead of overall product pricing, if is false = no pick (optional)
+  - show_badges: {Boolean} Renders 'Sale' and 'Sold Out' tags if the product matches the condition (optional)
+  - price_class: {String} Adds a price class to the price element (optional)
+  - show_compare_at_price: {Boolean} Renders the compare at price if the product matches the condition (optional)
+  - show_volume_note: {Boolean} (optional)
+  - form_id: {String} Price auto update when user selected variant (optional)
+  - un_no_pick: {Boolean} (optional)
+
+  Usage:
+  {%- render 'card-price', product: card_product, show_volume_note: true -%} (used on card, product on sidebar)
+  {%- render 'price', product: product, use_variant: true, form_id: form_id -%} (used on product page, quick view, featured product...)
+  {%- render 'line-item-price', line_item: item -%} (used on cart, order page...)
+{%- endcomment -%}
+
+{%- liquid
+  if show_compare_at_price == nil
+    assign show_compare_at_price = true
+  endif
+  assign selected_variant = product.selected_or_first_available_variant
+  if use_variant
+    assign target = selected_variant
+  else
+    assign target = product
+  endif
+
+  assign compare_at_price = target.compare_at_price
+  assign price = target.price | default: 1999
+  assign price_min = product.price_min
+  assign price_max = product.price_max
+  if settings.currency_code_enabled
+    assign money_price = price | money_with_currency
+    assign money_compare_at_price = compare_at_price | money_with_currency
+    assign money_price_min = price_min | money_with_currency
+    assign money_price_max = price_max | money_with_currency
+  else
+    assign money_price = price | money
+    assign money_compare_at_price = compare_at_price | money
+    assign money_price_min = price_min | money
+    assign money_price_max = price_max | money
+  endif
+  if compare_at_price > price
+    assign on_sale = true
+  else
+    assign on_sale = false
+  endif
+  assign price_varies_item = ''
+  if target == product and product.price_varies
+    assign price_varies_item = ' hdt-price-item--range'
+    assign money_price_clone = money_price
+    assign money_price = 'products.product.price.from_price_html' | t: price: money_price_min
+  endif
+  unless un_no_pick
+    if settings.price_varies_style == "1"
+      if money_price_min ==  money_price_max
+        assign money_price = money_price_min
+      else
+        assign money_price = 'products.product.volume_pricing.price_range_html' | t: minimum: money_price_min, maximum: money_price_max
+      endif
+    else
+      assign money_price = 'products.product.price.from_price_html' | t: price: money_price_min
+    endif
+  endunless
+-%}
+
+<div class="hdt-price-wrapp {{ price_class }}{% if show_badges %} hdt-price--show-badge{% endif %}">
+  <div class="hdt-price__container">
+    {%- comment -%}
+      Explanation of description list:
+        - div.price__nopick: Displayed when there are no variants selected
+        - div.price__sale: Displayed when a variant selected
+    {%- endcomment -%}
+    {%- if use_variant == false and price_varies_item != '' -%}
+    <div class="hdt-price__nopick hdt-price__list">
+      {%- if product.quantity_price_breaks_configured? -%}
+        {%- if show_compare_at_price and compare_at_price -%}
+          {%- unless product.price_varies == false and product.compare_at_price_varies -%}
+            <hdt-compare-at-price class="hdt-compare-at-price {%- if product.price_varies %} hdt-hidden{% endif %}">
+              <span class="sr-only sr-only--inline">{{ 'products.product.price.regular_price' | t }}</span>
+              <span class="hdt-money">{{ money_compare_at_price }}</span>
+            </hdt-compare-at-price>
+          {%- endunless -%}
+        {%- endif -%}
+        <span class="hdt-price hdt-price-item--range">
+          <span class="sr-only sr-only--inline">{{ 'products.product.price.regular_price' | t }}</span>
+          {{- 'products.product.volume_pricing.price_range_html' | t: minimum: money_price_min, maximum: money_price_max -}}
+        </span>
+      {%- else -%}
+        {%- if compare_at_price and on_sale and show_compare_at_price -%}
+          <hdt-compare-at-price class="hdt-compare-at-price {%- if product.price_varies %} hdt-hidden{% endif %}">
+            <span class="sr-only sr-only--inline">{{ 'products.product.price.regular_price' | t }}</span>
+            <span class="hdt-money">{{ money_compare_at_price }}</span>
+          </hdt-compare-at-price>
+        {%- endif -%}
+        <hdt-price class="hdt-price{{ price_varies_item }}">
+          <span class="sr-only sr-only--inline">{{ 'products.product.price.sale_price' | t }}</span>
+          <span class="hdt-money"{% unless un_no_pick %} no-select-money{% endunless %}>{{ money_price }}</span>
+        </hdt-price>
+      {%- endif -%}
+    </div>
+    {%- endif -%}
+    <div class="hdt-price__sale hdt-price__list"{% if use_variant == false and price_varies_item != '' %} hidden{% endif %}>
+      <hdt-compare-at-price class="hdt-compare-at-price"{% if product.has_only_default_variant == false and form_id %} form="{{ form_id }}"{% endif %}{% if compare_at_price == nil or on_sale == false or un_no_pick == false %} hidden{% endif %}>
+        <span class="sr-only sr-only--inline">{{ 'products.product.price.regular_price' | t }}</span>
+        <span class="hdt-money">{{ money_compare_at_price }}</span>
+      </hdt-compare-at-price>
+      <hdt-price class="hdt-price"{% if product.has_only_default_variant == false and form_id %} form="{{ form_id }}"{% endif %}>
+        <span class="sr-only sr-only--inline">{{ 'products.product.price.sale_price' | t }}</span>
+        <span class="hdt-money"{% unless un_no_pick %} no-select-money{% endunless %}>{{ money_price_clone | default: money_price }}</span>
+      </hdt-price>
+    </div>
+    <hdt-unit-price class="hdt-unit-price"{% if form_id %} form="{{ form_id }}"{% endif %}{% if selected_variant.unit_price_measurement == nil %} hidden{% endif %}>
+      <span class="sr-only">{{ 'products.product.price.unit_price' | t }}</span>
+      <span class="hdt-hdt-price-item hdt-price-item--last">
+        <span class="hdt-money">{{- selected_variant.unit_price | money -}}</span>
+        <span aria-hidden="true">/</span>
+        <span class="sr-only">&nbsp;{{ 'accessibility.unit_price_separator' | t }}&nbsp;</span>
+        <span>
+          {%- if selected_variant.unit_price_measurement.reference_value != 1 -%}
+            {{- selected_variant.unit_price_measurement.reference_value -}}
+          {%- endif -%}
+          {{ selected_variant.unit_price_measurement.reference_unit }}
+        </span>
+      </span>
+    </hdt-unit-price>
+  </div>
+  <span class="estoque">
+    <div class="icon-holder orange_pulse" style="--ICON-STROKE-COLOR: #54c63a;--pulse-color: #54c63a;--pulse-color-transparent: #54c63a00;--pulse-color-solid: #54c63a;"></div>
+    Auf Lager
+  </span>
+  {%- liquid
+    if show_badges
+    assign sale_text_t = 'products.product.on_sale_single' | t
+    assign sale_percent_t = 'products.product.save_percent_single' | t: percent: 'save_1904' | replace_first: 'save_1904', '<span percent>save_1904</span>'
+    render 'badges', product: product, use_variant: use_variant, form_id: form_id, only_show_sale: only_show_sale, sale_text_t: sale_text_t, sale_percent_t: sale_percent_t
+    endif
+    -%}
+</div>
+<p class="parcelamento" style="font-size:16px;"><span style="font-weight: ;">4x</span> de <span style="color:#109533; font-size:24px;"> <b style="font-weight: 400">{{ product.selected_or_first_available_variant.price | divided_by: 4 | money }}</b></span> sem juros</p>
+{% assign cashback = product.selected_or_first_available_variant.price | times: 0.15 %}
+<div class="aviso-cashback">
+  <svg width="74" height="68" viewBox="0 0 74 68" fill="none" xmlns="http://www.w3.org/2000/svg"> <path d="M73.5001 34C73.5001 52.5 58.5001 67.5 40.0001 67.5C21.5001 67.5 6.5001 52.5 6.5001 34C6.5001 33.7 6.60009 33.4 6.70009 33.2L3.40009 36.5C3.10009 36.8 2.60009 37 2.20009 37C1.80009 37 1.3001 36.8 1.0001 36.5C0.300098 35.8 0.300098 34.7 1.0001 34.1L7.1001 28C7.3001 27.8 7.50009 27.7 7.70009 27.6C8.20009 27.4 8.8001 27.4 9.3001 27.8C9.4001 27.9 9.5001 27.9 9.6001 28L15.7001 34.1C16.4001 34.8 16.4001 35.9 15.7001 36.5C15.4001 36.8 14.9001 37 14.5001 37C14.1001 37 13.6001 36.8 13.3001 36.5L10.0001 33.2C10.1001 33.4 10.2001 33.7 10.2001 34C10.2001 50.6 23.7001 64.1 40.3001 64.1C56.9001 64.1 70.4001 50.6 70.4001 34C70.4001 17.4 56.9001 3.89999 40.3001 3.89999C32.1001 3.89999 24.5001 7.1 18.8001 13C18.1001 13.7 17.0001 13.7 16.4001 13C15.7001 12.3 15.7001 11.2 16.4001 10.6C22.8001 4.10001 31.3001 0.5 40.4001 0.5C58.5001 0.5 73.5001 15.5 73.5001 34ZM40.0001 15.9C39.1001 15.9 38.3001 16.7 38.3001 17.6V21.2H37.5001C33.5001 21.2 30.3001 24.4 30.3001 28.4C30.3001 32.4 33.5001 35.6 37.5001 35.6H42.5001C44.6001 35.6 46.3001 37.3 46.3001 39.4C46.3001 41.5 44.6001 43.2 42.5001 43.2H42.4001H42.3001H33.4001C32.5001 43.2 31.7001 44 31.7001 44.9C31.7001 45.8 32.5001 46.6 33.4001 46.6H38.2001V50.2C38.2001 51.1 39.0001 51.9 39.9001 51.9C40.8001 51.9 41.6001 51.1 41.6001 50.2V46.6H42.2001H42.3001H42.4001C46.4001 46.6 49.6001 43.4 49.6001 39.4C49.6001 35.4 46.4001 32.2 42.4001 32.2H37.4001C35.3001 32.2 33.6001 30.5 33.6001 28.4C33.6001 26.3 35.3001 24.6 37.4001 24.6H46.3001C47.2001 24.6 48.0001 23.8 48.0001 22.9C48.0001 22 47.2001 21.2 46.3001 21.2H41.7001V17.6C41.8001 16.7 41.0001 15.9 40.0001 15.9Z" fill="black"></path> </svg>
+    Receba de volta <b>{{ cashback | money }}</b> em saldo
+</div>
+{%- if show_volume_note and product.quantity_price_breaks_configured? -%}
+  <div class="hdt-volume-pricing-note">{{ 'products.product.volume_pricing.note' | t }}</div>
+{%- endif -%}

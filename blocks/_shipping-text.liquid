@@ -1,0 +1,106 @@
+{% comment %}
+  Seção de informações de frete para produtos
+{% endcomment %}
+
+<div class="shipping-info-section" style="background-color: #fbfbfb; border-radius: 8px; padding: 16px; font-family: Arial, sans-serif; font-size: 15px; color: #333; margin-top: 20px;">
+  <!-- Condição de frete baseada no preço -->
+  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px;">
+    <i class="fa-solid fa-truck" style="color: #666;"></i>
+    {% assign current_variant = product.selected_or_first_available_variant %}
+    {% if current_variant.price > 3900 %}      
+      <span><b>{{ block.settings.free_shipping_text | default: 'Kostenloser Versand' }}</b> {{ block.settings.guarantee_text | default: 'mit Garantie' }}</span>
+    {% else %}      
+      <span><b>{{ block.settings.paid_shipping_text | default: 'Versand' }}</b> {{ block.settings.guarantee_text | default: 'mit Garantie' }}</span>
+    {% endif %}
+  </div>
+
+  <!-- Retirada na loja indisponível -->
+  <div style="border-top: 1px solid #eee; padding-top: 12px; color: #333; font-size: 15px; opacity: 0.6;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span><b>{{ block.settings.pickup_text | default: 'Abholung im Geschäft' }}</b></span>
+      </div>
+      <span></span>
+    </div>
+    <div style="margin-top: 4px;">{{ block.settings.pickup_unavailable_text | default: 'In Ihrer Region nicht verfügbar' }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shipping Information v2",
+  "tag": "section",
+  "class": "shipping-info",
+  "settings": [
+    {
+      "type": "text",
+      "id": "free_shipping_text",
+      "label": "Free Shipping Text",
+      "default": "Kostenloser Versand"
+    },
+    {
+      "type": "text",
+      "id": "paid_shipping_text",
+      "label": "Paid Shipping Text",
+      "default": "Versand"
+    },
+    {
+      "type": "text",
+      "id": "guarantee_text",
+      "label": "Guarantee Text",
+      "default": "mit Garantie"
+    },
+    {
+      "type": "text",
+      "id": "pickup_text",
+      "label": "Store Pickup Text",
+      "default": "Abholung im Geschäft"
+    },
+    {
+      "type": "text",
+      "id": "pickup_unavailable_text",
+      "label": "Pickup Unavailable Text",
+      "default": "In Ihrer Region nicht verfügbar"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free Shipping Threshold (in cents)",
+      "default": 3900,
+      "info": "Price threshold for free shipping in cents (e.g., 3900 = $39.00)"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#fbfbfb"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#333"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shipping Information v2"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .shipping-info-section {
+    background-color: {{ section.settings.background_color | default: '#fbfbfb' }};
+    color: {{ section.settings.text_color | default: '#333' }};
+  }
+  
+  @media (max-width: 768px) {
+    .shipping-info-section {
+      margin-top: 15px;
+      padding: 12px;
+      font-size: 14px;
+    }
+  }
+</style>

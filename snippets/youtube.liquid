@@ -1,0 +1,141 @@
+<!-- Trigger/Open The Modal 1 -->
+<span id="myBtn2"><i class="las la-play-circle"></i> VÍDEO</span>
+
+<!-- The Modal -->
+<div id="myModal2" class="modal2">
+
+  <!-- Modal content -->
+  <div class="modal-content2">
+    <span class="close2">&times;</span>
+    <iframe class="yt-iframe" src="https://www.youtube.com/embed/{{ product.metafields.custom.youtube }}?enablejsapi=1&version=3&playerapiid=ytplayer"></iframe>
+  </div>
+
+</div>
+
+
+
+<script>
+// Espera a página carregar completamente
+window.addEventListener('DOMContentLoaded', function () {
+  var modal2 = document.getElementById("myModal2");
+  var btn2 = document.getElementById("myBtn2");
+  var span2 = document.getElementsByClassName("close2")[0];
+
+  // Seleciona todos os elementos com a classe (pode ter mais de um)
+  var hdtGroupBlocks = document.querySelectorAll(".hdt-group-product-block");
+
+  // Função para mudar o z-index de todos os blocos
+  function setZIndex(value) {
+    hdtGroupBlocks.forEach(function (el) {
+      el.style.zIndex = value;
+    });
+  }
+
+  // Função para parar o vídeo
+  function stopVideo() {
+    var iframes = document.querySelectorAll(".yt-iframe");
+    iframes.forEach(function (iframe) {
+      iframe.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}', '*');
+    });
+  }
+
+  // Abrir modal
+  btn2.addEventListener("click", function () {
+    modal2.style.display = "block";
+    setZIndex("-2");
+  });
+
+  // Fechar modal ao clicar no X
+  span2.addEventListener("click", function () {
+    modal2.style.display = "none";
+    stopVideo();
+    setZIndex("2");
+  });
+
+  // Fechar modal ao clicar fora dele
+  window.addEventListener("click", function (event) {
+    if (event.target === modal2) {
+      modal2.style.display = "none";
+      stopVideo();
+      setZIndex("2");
+    }
+  });
+});
+</script>
+
+
+
+<style>
+/* The Modal (background) */
+.modal2 {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 3; /* Sit on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+  overflow: hidden;
+}
+
+/* Modal Content/Box */
+.modal-content2 {
+  background-color: #fefefe;
+  margin: 2rem auto; /* 15% from the top and centered */
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%; /* Could be more or less, depending on screen size */
+  margin-top: 18rem;
+}
+
+/* The Close Button */
+.close2 {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close2:hover,
+.close2:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+  
+  .modal-content2 img{
+    margin: 0 auto;
+    display: flex;
+  }
+  
+  #myBtn2{
+  	cursor: pointer;
+    text-decoration: underline;
+        margin-bottom: 1rem;
+    display: block;
+  }
+  
+  .variations_button {
+  	margin-top: 10px;
+  }
+
+  .modal-content2 iframe {
+    width: 100%;
+    height: 500px;
+}
+
+span#myBtn2 {
+    left: 15px;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    position: absolute;
+    z-index: 2;
+    bottom: 15px;
+    background: red;
+    cursor: pointer;
+}
+</style>

@@ -1,0 +1,244 @@
+{% comment %}
+  Size Chart Modal Section
+  Displays a size chart modal when clicking on the size guide button
+{% endcomment %}
+
+{% if product.metafields.tabela.url != blank %}
+  <div class="size-chart-section">
+    <span id="sizeChartBtn" class="size-chart-trigger">
+      <img class="regua" src="https://cdn.shopify.com/s/files/1/0628/4630/4436/files/ruler2_0ee90d62-b7b5-444c-b736-9a0e93b8f4a2.webp?v=1721166529" alt="Ruler icon">
+      {{ block.settings.button_text | default: 'Größentabelle' }}
+    </span>
+
+    <!-- Size Chart Modal -->
+    <div id="sizeChartModal" class="size-chart-modal">
+      <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <div class="modal-image-container">
+          <img 
+            src="{{ product.metafields.tabela.url | img_url: 'master' }}" 
+            alt="{{ block.settings.chart_alt_text | default: 'Size Chart' }}"
+            loading="lazy" width="" height=""
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<style>
+  .size-chart-section {
+    margin-bottom: 1rem;
+  }
+
+  .size-chart-trigger {
+    cursor: pointer;
+    text-decoration: underline;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: {{ block.settings.font_size | default: '14px' }};
+    color: {{ block.settings.text_color | default: '#000' }};
+  }
+
+  .size-chart-trigger:hover {
+    text-decoration: none;
+    opacity: 0.8;
+  }
+
+  .size-chart-trigger .regua {
+    width: {{ block.settings.icon_size | default: '20px' }};
+    height: auto;
+  }
+
+  /* Modal Styles */
+  .size-chart-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+  }
+
+  .size-chart-modal .modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 90%;
+    max-width: {{ block.settings.modal_max_width | default: '800px' }};
+    border-radius: {{ block.settings.border_radius | default: '8px' }};
+    position: relative;
+  }
+
+  .modal-close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+  }
+
+  .modal-close:hover,
+  .modal-close:focus {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .modal-image-container {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .modal-image-container img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .size-chart-modal .modal-content {
+      margin: 10px;
+      width: calc(100% - 20px);
+      padding: 15px;
+    }
+
+    .size-chart-trigger {
+      font-size: 13px;
+    }
+
+    .size-chart-trigger .regua {
+      width: 18px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('sizeChartModal');
+    const btn = document.getElementById('sizeChartBtn');
+    const closeBtn = document.querySelector('.modal-close');
+
+    if (!modal || !btn) return;
+
+    // Open modal
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      modal.style.display = 'block';
+      document.body.style.overflow = 'hidden'; // Prevent background scroll
+    });
+
+    // Close modal functions
+    function closeModal() {
+      modal.style.display = 'none';
+      document.body.style.overflow = ''; // Restore scroll
+    }
+
+    // Close on X button click
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+    }
+
+    // Close on outside click
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Close on ESC key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && modal.style.display === 'block') {
+        closeModal();
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Size Chart Modal",
+  "tag": "section",
+  "class": "section-size-chart",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button Settings"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Größentabelle",
+      "info": "Text displayed next to the ruler icon"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "Font Size",
+      "options": [
+        { "value": "12px", "label": "Small" },
+        { "value": "14px", "label": "Medium" },
+        { "value": "16px", "label": "Large" }
+      ],
+      "default": "14px"
+    },
+    {
+      "type": "select",
+      "id": "icon_size",
+      "label": "Icon Size",
+      "options": [
+        { "value": "16px", "label": "Small" },
+        { "value": "20px", "label": "Medium" },
+        { "value": "24px", "label": "Large" }
+      ],
+      "default": "20px"
+    },
+    {
+      "type": "header",
+      "content": "Modal Settings"
+    },
+    {
+      "type": "text",
+      "id": "chart_alt_text",
+      "label": "Size Chart Alt Text",
+      "default": "Size Chart",
+      "info": "Alt text for the size chart image"
+    },
+    {
+      "type": "text",
+      "id": "modal_max_width",
+      "label": "Modal Max Width",
+      "default": "800px",
+      "info": "Maximum width of the modal (e.g., 800px, 90vw)"
+    },
+    {
+      "type": "text",
+      "id": "border_radius",
+      "label": "Border Radius",
+      "default": "8px",
+      "info": "Border radius for the modal (e.g., 8px, 0px)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size Chart Modal"
+    }
+  ]
+}
+{% endschema %}

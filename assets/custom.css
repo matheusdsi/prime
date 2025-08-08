@@ -1,0 +1,420 @@
+.calculador {
+  margin-top: 2rem;
+}
+
+.input {
+  display: flex;
+  margin-bottom: 2rem;
+}
+
+.shopify-payment-button__button {
+  display: none !important;
+}
+
+span.btn-ok {
+  border: solid 1px;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  cursor: pointer;
+}
+
+.calculador p {
+  margin-bottom: 5px;
+}
+
+.calculador hr {
+  margin: 1rem 0 1rem;
+}
+
+.resultado-calculo {
+  transition: transform 0.5s ease-in-out;
+}
+
+span.nome-frete {
+  display: inline-block;
+  width: 20%;
+  font-weight: bold;
+}
+
+span.prazo-frete {
+  display: inline-block;
+  font-size: 13px;
+  width: 53%;
+}
+
+span.preco-frete {
+  font-size: 13px;
+  color: #109533;
+  gap: 0.5rem;
+  display: inline-flex;
+}
+
+span.preco-frete s {
+  color: black;
+}
+
+.hide {
+  display: none;
+}
+
+.calculador hr {
+  width: 100%;
+  max-width: unset;
+}
+
+input.cep {
+  width: 80%;
+  border: solid 1px #ddd;
+  height: 44px;
+  padding: 1rem;
+}
+
+.title--secure--client svg {
+  width: 20px;
+  height: 20px;
+  border: solid 1px;
+  border-radius: 100px;
+  padding: 1px;
+}
+
+.title--secure--client {
+  display: flex;
+  gap: .6rem;
+}
+
+@media(min-width: 992px){
+  .hdt-product-media__thumb {
+    order: 1;
+  }
+
+  .hdt-product-media__main {
+    order: 2;
+  }
+
+  .description-product { 
+    order: 3;
+    padding-top: 25px;
+  }
+
+  hdt-product-media {
+    flex-direction: unset!important;
+    flex-wrap: wrap;
+  }
+
+  .hdt-section-main-product-tabs {
+    display: none;
+  }
+}
+
+
+
+@media(max-width: 992px){
+  .description-product {
+    display: none;
+  }
+}
+
+@media(max-width: 768px){
+  .desk {
+    display: none;
+  }
+
+  .hdt-section-brc-nav-product {
+    display: none;
+  }
+
+  header {
+    border-bottom: solid .5px gainsboro;
+  }
+
+  hdt-badge.hdt-badge.hdt-badge__on-sale {
+    font-size: 15px!important;
+    height: 50px;
+    width: 50px;
+  }
+
+  hdt-card-product .hdt-price span.hdt-money {
+    font-size: 24px;
+  }
+
+  .hdt-card-product .hdt-compare-at-price {
+    margin-bottom: 3px;
+  }
+
+  body:not(.hdt-page-type-product) .alireviews-review-star-rating.notranslate.alr-wh-review-star-rating--has-reviews {
+    display: flex;
+    justify-content: center;
+  } 
+
+  .selos-wrap {
+    justify-content: space-around;
+  }
+}
+
+@media(min-width: 768px){
+  .mob {
+    display: none;
+  }
+
+  .hdt-sticky-btn-atc {
+    display: none!important;
+  }
+}
+
+
+@keyframes pulse-yellow {
+  0% {
+      transform: scale(.95);
+      box-shadow: 0 0 var(--pulse-color, #f4af2980);
+  }
+  70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 10px var(--pulse-color-transparent);
+  }
+  100% {
+      transform: scale(.95);
+      box-shadow: 0 0 var(--pulse-color-transparent);
+  }
+}
+
+.orange_pulse {
+  background: var(--pulse-color-solid, #f4af29);
+  height: 10px;
+  width: 10px;
+  border-radius: 20px;
+  animation: pulse-yellow 2s linear infinite;
+  transform: scale(1);
+  margin: 0px 8px 0px 4px;
+}
+
+span.estoque {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+span.hdt-btn-atc_text {
+    font-size: 18px;
+}
+
+.none {
+  display: none;
+}
+
+button.hdt-sticky-atc__submit {
+  background-color: #117fed;
+  border-color: #117fed;
+}
+
+hdt-slider-thumb:not([stagger]) .hdt-thumbnail__media:not(.is-thumb-selected), hdt-slider-thumb.stagger-finished .hdt-thumbnail__media:not(.is-thumb-selected) {
+  opacity: 1!important;
+}
+
+p.parcelamento {
+    margin-top: 0;
+}
+
+.ali-widget-star-rating {
+    margin-block-end: 3px !important;
+    margin: 7px 0px;
+}
+
+.hdt-product__title {
+    margin-bottom: 0 !important;
+}
+
+.selos-wrap {
+    display: flex;    
+}
+
+.selo {
+    float: left;
+    width: 96px;
+    margin-top: .7rem;
+}
+
+.block-sep {
+   color: white;
+   margin-bottom: 1.5rem;
+}
+
+.selo img {
+    display: block;
+    margin: 0 auto;
+  	filter: drop-shadow(2px 4px 6px black);
+}
+
+.aviso-cashback svg {
+  width: 20px;
+  height: 20px;
+}
+
+.aviso-cashback {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.bar-bg {
+    height: 5px;
+}
+
+.bar-free {
+    padding: 1rem;
+}
+
+.bar-free p.text {
+    margin-bottom: 5px;
+  text-align: center;
+}
+
+span.bg-bg {
+    height: 5px;
+    display: block;
+}
+
+p.parcelamento-cart {
+  margin: 0;
+  font-size: 14px;
+}
+
+
+p.devo svg {
+    width: 20px;
+    height: 20px;
+    border: solid 1px;
+    border-radius: 56px;
+    padding: 2px;
+}
+
+p.devo {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: end;
+    font-size: 14px;
+    margin-top: 0;
+}
+
+h3.hdt-totals__total.hdt-text-xl.hdt-font-semibold {
+    margin: 0;
+}
+
+.kit-bf {
+    color: black !important;
+    background: white !important;
+    display: flex;  
+    justify-content: space-between;
+    align-items: baseline;
+    border-radius: 0 !important;
+    text-align: left;
+    gap: .8rem;
+    width: 100%;
+}
+
+span.desconto {
+  background: black;
+  color: white;
+  font-size: 11px;
+  padding: 2px .5rem;
+  border-radius: 6px;
+  max-width: 88px;
+  margin-bottom: 0.6em;
+}
+
+span.green {
+    font-size: 12px;
+    color: #109533;
+}
+
+.kit-bf li:before {
+    content: '✓';
+    margin-right: 3px;
+}
+
+.kit-bf ul {
+    padding-left: 0;
+    margin: 0.5rem 0 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.kit-bf-pai {
+    align-items: center;
+    background: #fff !important;
+    border-radius: 0 !important;
+    flex-direction: row;
+    gap: 2rem;
+    display: flex !important;
+    color: black !important;
+}
+
+.selector-bola {
+    height: 18px;
+    width: 18px;
+    border: 1px solid #dcdcdc;
+    border-radius: 50%;
+    display: inline-block;
+    float: left;    
+    margin: 0;
+    vertical-align: middle;
+}
+
+.kit-bf-pai.is--selected .selector-bola {
+    background: #1280ed;
+}
+
+.kit-bf .parcelamento {
+  margin-bottom: 0;
+  line-height: 25px;
+}
+
+.flex.flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.preco-kit {
+  font-size: 16px;
+}
+
+.total {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+}
+
+.flex.items-center {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.kit-bf a u {
+  color: black;
+  font-size: 12px;
+}
+
+/*
+span#myBtn {
+    background: #117fed;
+    color: white;
+    width: 100%;
+    text-align: center;
+    font-size: 18px;
+    border-radius: 40px;
+}
+*/
+.semassinatura.stickyassinatura.t4s-btn.t4s-btn-base.t4s-btn-style-.t4s-btn-color-.t4s-w-100.t4s-justify-content-center.t4s-btn-loading__svg {
+  width: 100% !important;
+  font-size: 18px;
+  height:38px;
+  background: #117fed;
+  color: white;
+  border-radius: 40px;  
+  padding: 1rem!important;
+  opacity: 1!important;
+}
